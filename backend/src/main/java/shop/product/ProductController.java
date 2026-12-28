@@ -3,6 +3,7 @@ package shop.product;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -16,7 +17,8 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> list() {
-        return catalog.all();
+    public List<Product> list(
+            @RequestParam(defaultValue = "false") boolean inStock) {
+        return inStock ? catalog.inStock() : catalog.all();
     }
 }

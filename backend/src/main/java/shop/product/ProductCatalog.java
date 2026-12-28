@@ -16,4 +16,8 @@ public class ProductCatalog {
     public List<Product> all() {
         return products;
     }
+
+    public List<Product> inStock() {
+        return products.stream().filter(Product::inStock).toList();
+    }
 }

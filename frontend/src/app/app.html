@@ -1,0 +1,21 @@
+<main>
+  <h1>Shop</h1>
+
+  @if (products.error()) {
+    <p role="alert">The products can't be loaded. Is the backend running?</p>
+  } @else if (products.hasValue()) {
+    <ul>
+      @for (product of products.value(); track product.id) {
+        <li>
+          <span class="name">{{ product.name }}</span>
+          @if (!product.inStock) {
+            <span class="sold-out">Sold out</span>
+          }
+          <span class="price">{{ product.priceCents / 100 | currency: 'EUR' }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>Loading the products</p>
+  }
+</main>

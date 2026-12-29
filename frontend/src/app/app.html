@@ -1,6 +1,16 @@
 <main>
   <h1>Shop</h1>
 
+  <label>
+    <input
+      #box
+      type="checkbox"
+      [checked]="onlyInStock()"
+      (change)="onlyInStock.set(box.checked)"
+    />
+    Only in stock
+  </label>
+
   @if (products.error()) {
     <p role="alert">The products can't be loaded. Is the backend running?</p>
   } @else if (products.hasValue()) {

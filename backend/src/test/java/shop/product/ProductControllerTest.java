@@ -27,4 +27,12 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$[0].priceCents").value(350))
                 .andExpect(jsonPath("$[2].inStock").value(false));
     }
+
+    @Test
+    void listsOnlyWhatIsInStock() throws Exception {
+        mvc.perform(get("/api/products").param("inStock", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[?(@.inStock == false)]", hasSize(0)));
+    }
 }

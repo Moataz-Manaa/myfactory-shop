@@ -33,6 +33,18 @@ describe('App', () => {
     expect(rows[1]).toContain('Sold out');
   });
 
+  it('asks only for what is in stock', async () => {
+    http.expectOne('/api/products').flush([]);
+    await fixture.whenStable();
+    page.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
+    TestBed.tick();
+    http
+      .expectOne('/api/products?inStock=true')
+      .flush([{ id: 1, name: 'Notebook', priceCents: 350, inStock: true }]);
+    await fixture.whenStable();
+    expect(page.querySelectorAll('li')).toHaveLength(1);
+  });
+
   it('says when the products cannot be loaded', async () => {
     http.expectOne('/api/products').flush(null, { status: 500, statusText: 'Broken' });
     await fixture.whenStable();

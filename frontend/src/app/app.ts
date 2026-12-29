@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 import { Product } from './product';
 
@@ -11,5 +11,8 @@ import { Product } from './product';
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly products = httpResource<Product[]>(() => '/api/products');
+  protected readonly onlyInStock = signal(false);
+  protected readonly products = httpResource<Product[]>(() =>
+    this.onlyInStock() ? '/api/products?inStock=true' : '/api/products',
+  );
 }

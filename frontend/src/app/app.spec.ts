@@ -50,4 +50,57 @@ describe('App', () => {
     await fixture.whenStable();
     expect(page.querySelector('[role=alert]')?.textContent).toContain("can't be loaded");
   });
+
+  describe('search by name', () => {
+    const products = [
+      { id: 1, name: 'Notebook', priceCents: 350, inStock: true },
+      { id: 3, name: 'Desk lamp', priceCents: 2490, inStock: false },
+      { id: 4, name: 'Lamp shade', priceCents: 990, inStock: true },
+    ];
+
+    const type = async (text: string) => {
+      const field = page.querySelector<HTMLInputElement>('input[type=search]')!;
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    };
+
+    const names = () => [...page.querySelectorAll('li .name')].map((name) => name.textContent);
+
+    beforeEach(async () => {
+      http.expectOne('/api/products').flush(products);
+      await fixture.whenStable();
+    });
+
+    it('keeps only the names that contain the text, without a new request', async () => {
+      await type('lamp');
+      expect(names()).toEqual(['Desk lamp', 'Lamp shade']);
+      await type('sk la');
+      expect(names()).toEqual(['Desk lamp']);
+      http.verify();
+    });
+
+    it('ignores upper and lower case', async () => {
+      await type('LAMP');
+      expect(names()).toEqual(['Desk lamp', 'Lamp shade']);
+      await type('noteBOOK');
+      expect(names()).toEqual(['Notebook']);
+    });
+
+    it('shows all products again when the field is cleared', async () => {
+      await type('lamp');
+      await type('');
+      expect(names()).toEqual(['Notebook', 'Desk lamp', 'Lamp shade']);
+    });
+
+    it('still applies after "Only in stock" is ticked', async () => {
+      await type('lamp');
+      page.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
+      TestBed.tick();
+      http.expectOne('/api/products?inStock=true').flush(products.filter((p) => p.inStock));
+      await fixture.whenStable();
+      expect(page.querySelector<HTMLInputElement>('input[type=search]')?.value).toBe('lamp');
+      expect(names()).toEqual(['Lamp shade']);
+    });
+  });
 });

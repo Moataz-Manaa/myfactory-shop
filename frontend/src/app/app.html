@@ -2,6 +2,11 @@
   <h1>Shop</h1>
 
   <label>
+    Search by name
+    <input #field type="search" [value]="search()" (input)="search.set(field.value)" />
+  </label>
+
+  <label>
     <input
       #box
       type="checkbox"
@@ -15,7 +20,7 @@
     <p role="alert">The products can't be loaded. Is the backend running?</p>
   } @else if (products.hasValue()) {
     <ul>
-      @for (product of products.value(); track product.id) {
+      @for (product of matchingProducts(); track product.id) {
         <li>
           <span class="name">{{ product.name }}</span>
           @if (!product.inStock) {

@@ -4,6 +4,11 @@ main {
   padding: 2rem 1rem;
 }
 
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
 ul {
   padding: 0;
   list-style: none;
